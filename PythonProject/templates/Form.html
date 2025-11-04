@@ -1,0 +1,50 @@
+<!-- templates/form.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ disease.title() }} - Input</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#f6f9ff; font-family: Arial, sans-serif; }
+    .card { max-width:700px; margin:40px auto; padding:24px; border-radius:12px; box-shadow:0 8px 30px rgba(10,20,50,0.05); background:white;}
+    label { font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3 class="mb-3">{{ disease.title() }} Screening</h3>
+
+    <form action="/predict/{{ disease }}" method="post">
+      {% for q in questions %}
+        {% set name = q[0] %}
+        {% set label = q[1] %}
+        {% set qtype = q[2] %}
+        <div class="mb-3">
+          <label for="{{ name }}">{{ label }}</label>
+          {% if qtype == "number" %}
+            <input class="form-control" name="{{ name }}" id="{{ name }}" type="number" step="{{ q[3].step if q|length>3 and q[3].step is defined else 'any' }}" required>
+          {% elif qtype == "select_yesno" %}
+            <select class="form-select" name="{{ name }}" id="{{ name }}">
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          {% elif qtype == "select_gender" %}
+            <select class="form-select" name="{{ name }}" id="{{ name }}">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          {% else %}
+            <input class="form-control" name="{{ name }}" id="{{ name }}" type="text" required>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="text-end">
+        <a class="btn btn-outline-secondary me-2" href="/">Back</a>
+        <button class="btn btn-primary" type="submit">Predict</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
